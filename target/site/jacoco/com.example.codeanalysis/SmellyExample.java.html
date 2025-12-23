@@ -1,0 +1,624 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SmellyExample.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">codeanalysis</a> &gt; <a href="index.source.html" class="el_package">com.example.codeanalysis</a> &gt; <span class="el_source">SmellyExample.java</span></div><h1>SmellyExample.java</h1><pre class="source lang-java linenums">package com.example.codeanalysis;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.io.*;
+
+/**
+ * Class with intentional code smells for static analysis tools to detect.
+ */
+<span class="fc" id="L10">public class SmellyExample {</span>
+
+    // public mutable field (generally bad practice)
+<span class="fc" id="L13">    public List&lt;String&gt; names = new ArrayList&lt;&gt;();</span>
+
+    // static non-final field
+<span class="fc" id="L16">    private static int counter = 0;</span>
+
+    // Mutable static collection (bad practice)
+<span class="fc" id="L19">    public static List&lt;String&gt; globalCache = new ArrayList&lt;&gt;();</span>
+
+    public void addName(String name) {
+        // Unused local variable
+<span class="fc" id="L23">        int unused = 42;</span>
+
+        // Useless assignment - demonstrates PMD &quot;UnusedAssignment&quot;-style checks
+<span class="fc" id="L26">        String temp = name;</span>
+<span class="fc" id="L27">        temp = &quot;overwritten&quot;;</span>
+
+        // Using == for string comparison (SpotBugs should flag this)
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        if (name == &quot;&quot;) {</span>
+<span class="fc" id="L31">            System.out.println(&quot;Empty name&quot;);</span>
+        }
+
+        // Redundant null check followed by dereference anyway
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (name != null) {</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">            if (name.length() == 0) {</span>
+<span class="fc" id="L37">                System.out.println(&quot;Also empty&quot;);</span>
+            }
+        }
+
+        // Ignoring the result of trim()
+<span class="fc" id="L42">        name.trim();</span>
+
+<span class="fc" id="L44">        names.add(name);</span>
+<span class="fc" id="L45">        counter++;</span>
+<span class="fc" id="L46">    }</span>
+
+    public List&lt;String&gt; getNames() {
+        // Exposes internal mutable list directly
+<span class="fc" id="L50">        return names;</span>
+    }
+
+    // Empty catch block - swallows exceptions
+    public void riskyOperation(String filename) {
+        try {
+<span class="nc" id="L56">            FileReader reader = new FileReader(filename);</span>
+            // Missing close - resource leak
+<span class="fc" id="L58">        } catch (Exception e) {</span>
+            // Empty catch block - bad practice
+<span class="nc" id="L60">        }</span>
+<span class="fc" id="L61">    }</span>
+
+    // Method with too many parameters
+    public void tooManyParameters(String a, String b, String c, String d, String e, String f, String g, String h) {
+<span class="fc" id="L65">        System.out.println(&quot;Too many params&quot;);</span>
+<span class="fc" id="L66">    }</span>
+
+    // Magic numbers everywhere
+    public int calculateScore(int points) {
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        if (points &gt; 100) {</span>
+<span class="fc" id="L71">            return points * 3 + 50;</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        } else if (points &gt; 50) {</span>
+<span class="fc" id="L73">            return points * 2 + 25;</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        } else if (points &gt; 25) {</span>
+<span class="fc" id="L75">            return (int) (points * 1.5 + 10); // Explicit cast, potential precision loss</span>
+        }
+<span class="fc" id="L77">        return points;</span>
+    }
+
+    // Potential null pointer dereference
+    public String getDangerousString(Object obj) {
+<span class="fc" id="L82">        String result = obj.toString(); // No null check!</span>
+<span class="fc" id="L83">        return result.toUpperCase();</span>
+    }
+
+    // Switch with fallthrough
+    public void switchWithFallthrough(int value) {
+<span class="pc bpc" id="L88" title="1 of 4 branches missed.">        switch (value) {</span>
+            case 1:
+<span class="fc" id="L90">                System.out.println(&quot;One&quot;);</span>
+                // Missing break - fallthrough
+            case 2:
+<span class="fc" id="L93">                System.out.println(&quot;Two&quot;);</span>
+<span class="fc" id="L94">                break;</span>
+            case 3:
+<span class="fc" id="L96">                System.out.println(&quot;Three&quot;);</span>
+                // Missing break
+            default:
+<span class="fc" id="L99">                System.out.println(&quot;Default&quot;);</span>
+        }
+<span class="fc" id="L101">    }</span>
+
+    // Nested try-catch blocks
+    public void nestedTryCatch() {
+        try {
+            try {
+                try {
+<span class="fc" id="L108">                    riskyOperation(&quot;test.txt&quot;);</span>
+<span class="nc" id="L109">                } catch (Exception e) {</span>
+<span class="nc" id="L110">                    e.printStackTrace(); // Using printStackTrace instead of logger</span>
+<span class="fc" id="L111">                }</span>
+<span class="nc" id="L112">            } catch (Exception e) {</span>
+                // Empty catch
+<span class="fc" id="L114">            }</span>
+<span class="nc" id="L115">        } catch (Exception e) {</span>
+<span class="nc" id="L116">            throw new RuntimeException(e);</span>
+<span class="fc" id="L117">        }</span>
+<span class="fc" id="L118">    }</span>
+
+    // Method that modifies parameter
+    public void modifyParameter(List&lt;String&gt; list) {
+<span class="fc" id="L122">        list.clear(); // Modifying the passed-in collection</span>
+<span class="fc" id="L123">        list.add(&quot;modified&quot;);</span>
+<span class="fc" id="L124">    }</span>
+
+    // String concatenation in loop
+    public String inefficientConcat(List&lt;String&gt; items) {
+<span class="fc" id="L128">        String result = &quot;&quot;;</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        for (String item : items) {</span>
+<span class="fc" id="L130">            result = result + item + &quot;,&quot;; // Should use StringBuilder</span>
+<span class="fc" id="L131">        }</span>
+<span class="fc" id="L132">        return result;</span>
+    }
+
+    // Comparing objects with ==
+    public boolean compareObjects(Integer a, Integer b) {
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">        return a == b; // Should use equals()</span>
+    }
+
+    // Returning null from method
+    public List&lt;String&gt; getNullableList(boolean condition) {
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        if (condition) {</span>
+<span class="fc" id="L143">            return names;</span>
+        }
+<span class="fc" id="L145">        return null; // Returning null instead of empty collection</span>
+    }
+
+    public void overlyComplexMethod() {
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        for (int i = 0; i &lt; 10; i++) {</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">            if (i % 2 == 0) {</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">                if (i % 3 == 0) {</span>
+<span class="fc" id="L152">                    System.out.println(&quot;Divisible by 6: &quot; + i);</span>
+<span class="pc bpc" id="L153" title="1 of 2 branches missed.">                } else if (i % 5 == 0) {</span>
+<span class="nc" id="L154">                    System.out.println(&quot;Divisible by 10? almost: &quot; + i);</span>
+                } else {
+<span class="fc" id="L156">                    System.out.println(&quot;Even: &quot; + i);</span>
+                }
+            } else {
+<span class="fc bfc" id="L159" title="All 2 branches covered.">                if (i % 3 == 0) {</span>
+<span class="fc" id="L160">                    System.out.println(&quot;Odd and divisible by 3: &quot; + i);</span>
+                } else {
+<span class="fc" id="L162">                    System.out.println(&quot;Odd: &quot; + i);</span>
+                }
+            }
+        }
+
+        // Dead code after a return, another smell PMD can point out
+        if (true) {
+<span class="fc" id="L169">            return;</span>
+        }
+        System.out.println(&quot;Unreachable&quot;);
+    }
+
+    // Clone method without calling super.clone()
+    @Override
+    public Object clone() {
+<span class="fc" id="L177">        return new SmellyExample(); // Wrong way to implement clone</span>
+    }
+
+    // equals() without hashCode()
+    @Override
+    public boolean equals(Object obj) {
+<span class="pc bpc" id="L183" title="1 of 2 branches missed.">        if (obj instanceof SmellyExample) {</span>
+<span class="fc" id="L184">            return this.names.equals(((SmellyExample) obj).names);</span>
+        }
+<span class="nc" id="L186">        return false;</span>
+    }
+    // Missing hashCode() override!
+
+    // Array indexing without bounds check
+    public String getFirstItem(String[] array) {
+<span class="fc" id="L192">        return array[0]; // No check if array is empty or null</span>
+    }
+
+    // Hardcoded credentials (security issue)
+    public void connectToDatabase() {
+<span class="fc" id="L197">        String username = &quot;admin&quot;;</span>
+<span class="fc" id="L198">        String password = &quot;password123&quot;; // Hardcoded password!</span>
+<span class="fc" id="L199">        String jdbcUrl = &quot;jdbc:mysql://localhost:3306/mydb&quot;;</span>
+<span class="fc" id="L200">        System.out.println(&quot;Connecting with &quot; + username + &quot;:&quot; + password);</span>
+<span class="fc" id="L201">    }</span>
+
+    // SQL Injection vulnerability
+    public String unsafeQuery(String userInput) {
+<span class="fc" id="L205">        String query = &quot;SELECT * FROM users WHERE username = '&quot; + userInput + &quot;'&quot;;</span>
+<span class="fc" id="L206">        return query; // Direct concatenation of user input - SQL injection risk!</span>
+    }
+
+    // Creating objects in a loop
+    public void wastefulLoop() {
+<span class="fc bfc" id="L211" title="All 2 branches covered.">        for (int i = 0; i &lt; 1000; i++) {</span>
+<span class="fc" id="L212">            String msg = new String(&quot;Iteration &quot; + i); // Wasteful object creation</span>
+<span class="fc" id="L213">            ArrayList&lt;String&gt; list = new ArrayList&lt;&gt;(); // Creating new list each iteration</span>
+<span class="fc" id="L214">            list.add(msg);</span>
+        }
+<span class="fc" id="L216">    }</span>
+
+    // Using deprecated Date API
+    @SuppressWarnings(&quot;deprecation&quot;)
+    public void useDeprecatedAPI() {
+<span class="fc" id="L221">        java.util.Date date = new java.util.Date();</span>
+<span class="fc" id="L222">        int year = date.getYear(); // Deprecated method</span>
+<span class="fc" id="L223">        int month = date.getMonth(); // Deprecated method</span>
+<span class="fc" id="L224">        System.out.println(year + &quot;-&quot; + month);</span>
+<span class="fc" id="L225">    }</span>
+
+    // finalize method (deprecated and bad practice)
+    @Override
+    protected void finalize() throws Throwable {
+<span class="nc" id="L230">        System.out.println(&quot;Finalizing...&quot;);</span>
+<span class="nc" id="L231">        super.finalize();</span>
+<span class="nc" id="L232">    }</span>
+
+    // Infinite recursion bug
+    public int factorial(int n) {
+<span class="pc bpc" id="L236" title="1 of 2 branches missed.">        if (n == 0) {</span>
+<span class="fc" id="L237">            return 1;</span>
+        }
+<span class="nc" id="L239">        return n * factorial(n); // Bug: should be n-1, causes infinite recursion!</span>
+    }
+
+    // Boolean expression can be simplified
+    public boolean needlessComplexity(boolean a, boolean b) {
+<span class="pc bpc" id="L244" title="1 of 4 branches missed.">        if (a == true &amp;&amp; b == false) {</span>
+<span class="fc" id="L245">            return true;</span>
+        } else {
+<span class="fc" id="L247">            return false;</span>
+        }
+    }
+
+    // Using float for financial calculations
+    public double calculatePrice(int quantity) {
+<span class="fc" id="L253">        float price = 19.99f; // Should use BigDecimal for money</span>
+<span class="fc" id="L254">        float tax = 0.08f;</span>
+<span class="fc" id="L255">        return price * quantity * (1 + tax);</span>
+    }
+
+    // Exception used for flow control
+    public boolean isNumeric(String str) {
+        try {
+<span class="fc" id="L261">            Integer.parseInt(str);</span>
+<span class="fc" id="L262">            return true;</span>
+<span class="fc" id="L263">        } catch (NumberFormatException e) {</span>
+<span class="fc" id="L264">            return false; // Using exceptions for control flow</span>
+        }
+    }
+
+    // Missing @Override annotation
+    public String toString() { // Should have @Override
+<span class="fc" id="L270">        return &quot;SmellyExample with &quot; + names.size() + &quot; names&quot;;</span>
+    }
+
+    // Multiple return statements in complex method
+    public int complexReturns(int value) {
+<span class="fc bfc" id="L275" title="All 2 branches covered.">        if (value &lt; 0) {</span>
+<span class="fc" id="L276">            return -1;</span>
+        }
+<span class="fc bfc" id="L278" title="All 2 branches covered.">        if (value == 0) {</span>
+<span class="fc" id="L279">            return 0;</span>
+        }
+<span class="fc bfc" id="L281" title="All 2 branches covered.">        if (value &lt; 10) {</span>
+<span class="fc" id="L282">            return 1;</span>
+        }
+<span class="fc bfc" id="L284" title="All 2 branches covered.">        if (value &lt; 100) {</span>
+<span class="fc" id="L285">            return 2;</span>
+        }
+<span class="fc bfc" id="L287" title="All 2 branches covered.">        if (value &lt; 1000) {</span>
+<span class="fc" id="L288">            return 3;</span>
+        }
+<span class="fc" id="L290">        return 4;</span>
+    }
+
+    // Catching Throwable (too broad)
+    public void catchEverything() {
+        try {
+<span class="fc" id="L296">            riskyOperation(&quot;test.txt&quot;);</span>
+<span class="nc" id="L297">        } catch (Throwable t) { // Catching Throwable is bad practice</span>
+<span class="nc" id="L298">            System.out.println(&quot;Something went wrong&quot;);</span>
+<span class="fc" id="L299">        }</span>
+<span class="fc" id="L300">    }</span>
+
+    // Assignment in condition
+    public void assignmentInCondition(String value) {
+<span class="fc" id="L304">        String result = &quot;&quot;;</span>
+<span class="pc bpc" id="L305" title="1 of 2 branches missed.">        if ((result = value) != null) { // Assignment in condition</span>
+<span class="fc" id="L306">            System.out.println(result);</span>
+        }
+<span class="fc" id="L308">    }</span>
+
+    // Empty synchronized block
+    public synchronized void emptySync() {
+        // Empty method body
+<span class="fc" id="L313">    }</span>
+
+    // String buffer/builder instantiation with small capacity
+    public String buildString() {
+<span class="fc" id="L317">        StringBuilder sb = new StringBuilder(2); // Too small capacity</span>
+<span class="fc bfc" id="L318" title="All 2 branches covered.">        for (int i = 0; i &lt; 100; i++) {</span>
+<span class="fc" id="L319">            sb.append(&quot;Long string that will cause multiple reallocations &quot;);</span>
+        }
+<span class="fc" id="L321">        return sb.toString();</span>
+    }
+
+    // instanceof followed by casting
+    public void poorPolymorphism(Object obj) {
+<span class="fc bfc" id="L326" title="All 2 branches covered.">        if (obj instanceof String) {</span>
+<span class="fc" id="L327">            String str = (String) obj; // Can use pattern matching in modern Java</span>
+<span class="fc" id="L328">            System.out.println(str.toUpperCase());</span>
+        }
+<span class="fc bfc" id="L330" title="All 2 branches covered.">        if (obj instanceof Integer) {</span>
+<span class="fc" id="L331">            Integer num = (Integer) obj;</span>
+<span class="fc" id="L332">            System.out.println(num * 2);</span>
+        }
+<span class="fc" id="L334">    }</span>
+
+    // Literal boolean comparison
+    public boolean redundantBooleanCheck(boolean flag) {
+<span class="fc bfc" id="L338" title="All 2 branches covered.">        if (flag == true) { // Should just use 'if (flag)'</span>
+<span class="fc" id="L339">            return true;</span>
+        }
+<span class="fc" id="L341">        return false;</span>
+    }
+
+    // Empty if statement
+    public void emptyIf(int value) {
+<span class="fc bfc" id="L346" title="All 2 branches covered.">        if (value &gt; 0) {</span>
+            // TODO: implement this
+        }
+<span class="fc" id="L349">    }</span>
+
+    // Ignoring InterruptedException
+    public void poorThreadHandling() {
+        try {
+<span class="fc" id="L354">            Thread.sleep(1000);</span>
+<span class="nc" id="L355">        } catch (InterruptedException e) {</span>
+            // Ignoring interruption - bad practice
+<span class="fc" id="L357">        }</span>
+<span class="fc" id="L358">    }</span>
+
+    // ========== ADDITIONAL SECURITY VULNERABILITIES AND BUGS ==========
+
+    // XXE (XML External Entity) Vulnerability
+    public void parseXMLUnsafely(String xmlContent) {
+        try {
+            javax.xml.parsers.DocumentBuilderFactory factory =
+<span class="nc" id="L366">                javax.xml.parsers.DocumentBuilderFactory.newInstance();</span>
+            // XXE vulnerability - external entities not disabled
+<span class="nc" id="L368">            javax.xml.parsers.DocumentBuilder builder = factory.newDocumentBuilder();</span>
+<span class="nc" id="L369">            java.io.StringReader reader = new java.io.StringReader(xmlContent);</span>
+<span class="nc" id="L370">            builder.parse(new org.xml.sax.InputSource(reader));</span>
+<span class="nc" id="L371">        } catch (Exception e) {</span>
+<span class="nc" id="L372">            e.printStackTrace();</span>
+<span class="nc" id="L373">        }</span>
+<span class="nc" id="L374">    }</span>
+
+    // Command Injection Vulnerability
+    public void executeCommand(String userInput) {
+        try {
+            // Direct use of user input in command execution
+<span class="nc" id="L380">            Runtime.getRuntime().exec(&quot;ls -la &quot; + userInput);</span>
+<span class="nc" id="L381">        } catch (IOException e) {</span>
+<span class="nc" id="L382">            e.printStackTrace();</span>
+<span class="nc" id="L383">        }</span>
+<span class="nc" id="L384">    }</span>
+
+    // Path Traversal Vulnerability
+    public String readFile(String filename) {
+        try {
+            // No validation of filename - allows path traversal
+<span class="nc" id="L390">            FileReader reader = new FileReader(&quot;/data/&quot; + filename);</span>
+<span class="nc" id="L391">            BufferedReader br = new BufferedReader(reader);</span>
+<span class="nc" id="L392">            return br.readLine();</span>
+<span class="nc" id="L393">        } catch (IOException e) {</span>
+<span class="nc" id="L394">            return null;</span>
+        }
+    }
+
+    // Weak Cryptography
+    public String weakEncryption(String data) {
+        try {
+            // MD5 is cryptographically broken
+<span class="nc" id="L402">            java.security.MessageDigest md = java.security.MessageDigest.getInstance(&quot;MD5&quot;);</span>
+<span class="nc" id="L403">            byte[] hash = md.digest(data.getBytes());</span>
+<span class="nc" id="L404">            return java.util.Base64.getEncoder().encodeToString(hash);</span>
+<span class="nc" id="L405">        } catch (Exception e) {</span>
+<span class="nc" id="L406">            return null;</span>
+        }
+    }
+
+    // Insecure Random Number Generation
+    public int generateToken() {
+        // Using Math.random() for security-sensitive operations
+<span class="nc" id="L413">        return (int) (Math.random() * 1000000);</span>
+    }
+
+    // Race Condition
+<span class="fc" id="L417">    private int sharedCounter = 0;</span>
+
+    public void incrementCounter() {
+        // Not synchronized - race condition
+<span class="nc" id="L421">        sharedCounter++;</span>
+<span class="nc" id="L422">        System.out.println(sharedCounter);</span>
+<span class="nc" id="L423">    }</span>
+
+    // LDAP Injection Vulnerability
+    public String ldapQuery(String username) {
+        // Direct concatenation without escaping
+<span class="nc" id="L428">        return &quot;(&amp;(uid=&quot; + username + &quot;)(objectClass=person))&quot;;</span>
+    }
+
+    // Cookie Security Issue
+    public void setCookie(javax.servlet.http.HttpServletResponse response) {
+<span class="nc" id="L433">        javax.servlet.http.Cookie cookie = new javax.servlet.http.Cookie(&quot;sessionId&quot;, &quot;12345&quot;);</span>
+        // Cookie without secure flag
+<span class="nc" id="L435">        cookie.setHttpOnly(false);</span>
+<span class="nc" id="L436">        response.addCookie(cookie);</span>
+<span class="nc" id="L437">    }</span>
+
+    // Regex Denial of Service (ReDoS)
+    public boolean validateEmail(String email) {
+        // Catastrophic backtracking possible
+<span class="nc" id="L442">        return email.matches(&quot;^([a-zA-Z0-9])+@([a-zA-Z0-9])+\\.([a-zA-Z0-9])+$&quot;);</span>
+    }
+
+    // Serialization Vulnerability
+    public Object deserialize(byte[] data) {
+        try {
+<span class="nc" id="L448">            ObjectInputStream ois = new ObjectInputStream(new ByteArrayInputStream(data));</span>
+<span class="nc" id="L449">            return ois.readObject(); // Unsafe deserialization</span>
+<span class="nc" id="L450">        } catch (Exception e) {</span>
+<span class="nc" id="L451">            return null;</span>
+        }
+    }
+
+    // Double-Checked Locking Bug
+    private static volatile SmellyExample instance;
+
+    public static SmellyExample getInstanceBroken() {
+<span class="nc bnc" id="L459" title="All 2 branches missed.">        if (instance == null) {</span>
+<span class="nc" id="L460">            synchronized (SmellyExample.class) {</span>
+<span class="nc bnc" id="L461" title="All 2 branches missed.">                if (instance == null) {</span>
+<span class="nc" id="L462">                    instance = new SmellyExample();</span>
+                }
+<span class="nc" id="L464">            }</span>
+        }
+<span class="nc" id="L466">        return instance;</span>
+    }
+
+    // Integer Overflow
+    public int multiplyNumbers(int a, int b) {
+        // No overflow check
+<span class="nc" id="L472">        return a * b;</span>
+    }
+
+    // Division by Zero
+    public int divide(int a, int b) {
+<span class="nc" id="L477">        return a / b; // No check for b == 0</span>
+    }
+
+    // Buffer Overflow Potential
+    public void copyArray(int[] source) {
+<span class="nc" id="L482">        int[] dest = new int[5];</span>
+<span class="nc bnc" id="L483" title="All 2 branches missed.">        for (int i = 0; i &lt; source.length; i++) {</span>
+<span class="nc" id="L484">            dest[i] = source[i]; // No bounds check</span>
+        }
+<span class="nc" id="L486">    }</span>
+
+    // Trust Boundary Violation
+    public void storeUserData(javax.servlet.http.HttpSession session, String userData) {
+        // Storing untrusted data directly in session
+<span class="nc" id="L491">        session.setAttribute(&quot;userData&quot;, userData);</span>
+<span class="nc" id="L492">    }</span>
+
+    // Missing Input Validation
+    public void transferMoney(String amount, String accountNumber) {
+        // No validation of input
+<span class="nc" id="L497">        double transferAmount = Double.parseDouble(amount);</span>
+<span class="nc" id="L498">        System.out.println(&quot;Transferring &quot; + transferAmount + &quot; to &quot; + accountNumber);</span>
+<span class="nc" id="L499">    }</span>
+
+    // Predictable Pseudorandom Number Generator
+    public long generateSessionId() {
+<span class="nc" id="L503">        java.util.Random random = new java.util.Random();</span>
+<span class="nc" id="L504">        return random.nextLong(); // Predictable for security purposes</span>
+    }
+
+    // Improper Certificate Validation
+    public void disableSSLValidation() throws Exception {
+<span class="nc" id="L509">        javax.net.ssl.TrustManager[] trustAllCerts = new javax.net.ssl.TrustManager[] {</span>
+<span class="nc" id="L510">            new javax.net.ssl.X509TrustManager() {</span>
+                public java.security.cert.X509Certificate[] getAcceptedIssuers() {
+<span class="nc" id="L512">                    return null;</span>
+                }
+                public void checkClientTrusted(
+                    java.security.cert.X509Certificate[] certs, String authType) {
+<span class="nc" id="L516">                }</span>
+                public void checkServerTrusted(
+                    java.security.cert.X509Certificate[] certs, String authType) {
+<span class="nc" id="L519">                }</span>
+            }
+        };
+
+<span class="nc" id="L523">        javax.net.ssl.SSLContext sc = javax.net.ssl.SSLContext.getInstance(&quot;SSL&quot;);</span>
+<span class="nc" id="L524">        sc.init(null, trustAllCerts, new java.security.SecureRandom());</span>
+<span class="nc" id="L525">        javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());</span>
+<span class="nc" id="L526">    }</span>
+
+    // Zip Slip Vulnerability
+    public void extractZip(java.util.zip.ZipInputStream zis, String destDir) throws IOException {
+        java.util.zip.ZipEntry entry;
+<span class="nc bnc" id="L531" title="All 2 branches missed.">        while ((entry = zis.getNextEntry()) != null) {</span>
+            // No path validation - allows zip slip
+<span class="nc" id="L533">            File file = new File(destDir, entry.getName());</span>
+<span class="nc" id="L534">            FileOutputStream fos = new FileOutputStream(file);</span>
+<span class="nc" id="L535">            byte[] buffer = new byte[1024];</span>
+            int len;
+<span class="nc bnc" id="L537" title="All 2 branches missed.">            while ((len = zis.read(buffer)) &gt; 0) {</span>
+<span class="nc" id="L538">                fos.write(buffer, 0, len);</span>
+            }
+<span class="nc" id="L540">            fos.close();</span>
+<span class="nc" id="L541">        }</span>
+<span class="nc" id="L542">    }</span>
+
+    // Open Redirect
+    public void redirect(javax.servlet.http.HttpServletResponse response, String url)
+            throws IOException {
+        // No validation of redirect URL
+<span class="nc" id="L548">        response.sendRedirect(url);</span>
+<span class="nc" id="L549">    }</span>
+
+    // Missing Encryption
+    public void sendPassword(String password) {
+        // Sending password in plain text
+<span class="nc" id="L554">        System.out.println(&quot;Sending password: &quot; + password);</span>
+<span class="nc" id="L555">    }</span>
+
+    // Weak Hash for Password
+    public String hashPassword(String password) {
+        try {
+<span class="nc" id="L560">            java.security.MessageDigest md = java.security.MessageDigest.getInstance(&quot;SHA-1&quot;);</span>
+            // SHA-1 is weak for password hashing, no salt
+<span class="nc" id="L562">            byte[] hash = md.digest(password.getBytes());</span>
+<span class="nc" id="L563">            return new String(hash);</span>
+<span class="nc" id="L564">        } catch (Exception e) {</span>
+<span class="nc" id="L565">            return null;</span>
+        }
+    }
+
+    // Cross-Site Scripting (XSS) Vulnerability
+    public String displayUserInput(String userInput) {
+        // No sanitization of user input before display
+<span class="nc" id="L572">        return &quot;&lt;html&gt;&lt;body&gt;Welcome &quot; + userInput + &quot;&lt;/body&gt;&lt;/html&gt;&quot;;</span>
+    }
+
+    // Memory Leak
+<span class="fc" id="L576">    private static List&lt;byte[]&gt; leakingList = new ArrayList&lt;&gt;();</span>
+
+    public void causeMemoryLeak() {
+        // Continuously adding to static list without cleanup
+<span class="nc" id="L580">        leakingList.add(new byte[1024 * 1024]); // 1MB</span>
+<span class="nc" id="L581">    }</span>
+
+    // Unclosed Resources
+    public String readFileUnclosed(String path) {
+        try {
+<span class="nc" id="L586">            FileInputStream fis = new FileInputStream(path);</span>
+<span class="nc" id="L587">            BufferedReader reader = new BufferedReader(new InputStreamReader(fis));</span>
+<span class="nc" id="L588">            return reader.readLine(); // Resources not closed</span>
+<span class="nc" id="L589">        } catch (Exception e) {</span>
+<span class="nc" id="L590">            return null;</span>
+        }
+    }
+
+    // Time-of-Check Time-of-Use (TOCTOU)
+    public void deleteFileInsecurely(String filename) {
+<span class="nc" id="L596">        File file = new File(filename);</span>
+<span class="nc bnc" id="L597" title="All 2 branches missed.">        if (file.exists()) {</span>
+            // File could be deleted/modified between check and use
+<span class="nc" id="L599">            file.delete();</span>
+        }
+<span class="nc" id="L601">    }</span>
+
+    // Hardcoded IP Address
+    public void connectToServer() {
+<span class="nc" id="L605">        String serverIP = &quot;192.168.1.100&quot;; // Hardcoded IP</span>
+<span class="nc" id="L606">        System.out.println(&quot;Connecting to &quot; + serverIP);</span>
+<span class="nc" id="L607">    }</span>
+
+    // Missing Access Control
+    public void deleteUser(String userId) {
+        // No authorization check
+<span class="nc" id="L612">        System.out.println(&quot;Deleting user: &quot; + userId);</span>
+<span class="nc" id="L613">    }</span>
+
+    // Insecure File Permissions
+    public void createFileWithWeakPermissions(String filename) throws IOException {
+<span class="nc" id="L617">        File file = new File(filename);</span>
+<span class="nc" id="L618">        file.createNewFile();</span>
+        // File created with default permissions, might be too permissive
+<span class="nc" id="L620">        file.setReadable(true, false); // World-readable</span>
+<span class="nc" id="L621">        file.setWritable(true, false); // World-writable</span>
+<span class="nc" id="L622">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

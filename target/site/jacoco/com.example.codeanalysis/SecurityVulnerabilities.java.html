@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SecurityVulnerabilities.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">codeanalysis</a> &gt; <a href="index.source.html" class="el_package">com.example.codeanalysis</a> &gt; <span class="el_source">SecurityVulnerabilities.java</span></div><h1>SecurityVulnerabilities.java</h1><pre class="source lang-java linenums">package com.example.codeanalysis;
+
+import java.io.*;
+import java.net.*;
+import java.sql.*;
+import java.util.*;
+import javax.crypto.*;
+import javax.crypto.spec.*;
+
+/**
+ * Class with various security vulnerabilities for static analysis tools to detect.
+ * WARNING: This code contains intentional security flaws for educational purposes.
+ * DO NOT use in production!
+ */
+<span class="nc" id="L15">public class SecurityVulnerabilities {</span>
+
+    // ========== SQL INJECTION VULNERABILITIES ==========
+
+    public ResultSet unsafeSQLQuery(Connection conn, String userId) throws SQLException {
+        // SQL Injection - Direct string concatenation
+<span class="nc" id="L21">        Statement stmt = conn.createStatement();</span>
+<span class="nc" id="L22">        String query = &quot;SELECT * FROM users WHERE id = '&quot; + userId + &quot;'&quot;;</span>
+<span class="nc" id="L23">        return stmt.executeQuery(query);</span>
+    }
+
+    public void deleteUserUnsafe(Connection conn, String username) throws SQLException {
+        // SQL Injection in DELETE statement
+<span class="nc" id="L28">        Statement stmt = conn.createStatement();</span>
+<span class="nc" id="L29">        stmt.execute(&quot;DELETE FROM users WHERE username = '&quot; + username + &quot;'&quot;);</span>
+<span class="nc" id="L30">    }</span>
+
+    // ========== CROSS-SITE SCRIPTING (XSS) ==========
+
+    public String reflectedXSS(String userInput) {
+        // No encoding or sanitization
+<span class="nc" id="L36">        return &quot;&lt;html&gt;&lt;h1&gt;Hello &quot; + userInput + &quot;!&lt;/h1&gt;&lt;/html&gt;&quot;;</span>
+    }
+
+    public void writeToResponse(javax.servlet.http.HttpServletResponse response, String data)
+            throws IOException {
+<span class="nc" id="L41">        PrintWriter out = response.getWriter();</span>
+        // Direct output of untrusted data
+<span class="nc" id="L43">        out.println(&quot;&lt;html&gt;&lt;body&gt;&quot; + data + &quot;&lt;/body&gt;&lt;/html&gt;&quot;);</span>
+<span class="nc" id="L44">    }</span>
+
+    // ========== DIRECTORY TRAVERSAL ==========
+
+    public File getFileUnsafe(String filename) {
+        // Path traversal vulnerability - no validation
+<span class="nc" id="L50">        return new File(&quot;/var/www/files/&quot; + filename);</span>
+    }
+
+    public String readUserFile(String path) throws IOException {
+        // No canonicalization or validation
+<span class="nc" id="L55">        BufferedReader reader = new BufferedReader(new FileReader(path));</span>
+<span class="nc" id="L56">        return reader.readLine();</span>
+    }
+
+    // ========== WEAK CRYPTOGRAPHY ==========
+
+    public String encryptWithDES(String data, String key) throws Exception {
+        // DES is deprecated and weak
+<span class="nc" id="L63">        Cipher cipher = Cipher.getInstance(&quot;DES&quot;);</span>
+<span class="nc" id="L64">        SecretKeySpec keySpec = new SecretKeySpec(key.getBytes(), &quot;DES&quot;);</span>
+<span class="nc" id="L65">        cipher.init(Cipher.ENCRYPT_MODE, keySpec);</span>
+<span class="nc" id="L66">        byte[] encrypted = cipher.doFinal(data.getBytes());</span>
+<span class="nc" id="L67">        return Base64.getEncoder().encodeToString(encrypted);</span>
+    }
+
+    public String generateWeakKey() {
+        // Predictable key generation
+<span class="nc" id="L72">        return &quot;password&quot; + System.currentTimeMillis();</span>
+    }
+
+    // ========== INSECURE DESERIALIZATION ==========
+
+    public Object readObjectUnsafe(InputStream input) throws Exception {
+<span class="nc" id="L78">        ObjectInputStream ois = new ObjectInputStream(input);</span>
+        // Deserializing untrusted data
+<span class="nc" id="L80">        return ois.readObject();</span>
+    }
+
+    // ========== LDAP INJECTION ==========
+
+    public String buildLDAPFilter(String username, String department) {
+        // LDAP injection vulnerability
+<span class="nc" id="L87">        return &quot;(&amp;(uid=&quot; + username + &quot;)(department=&quot; + department + &quot;))&quot;;</span>
+    }
+
+    // ========== XML EXTERNAL ENTITY (XXE) ==========
+
+    public org.w3c.dom.Document parseXML(String xml) throws Exception {
+        javax.xml.parsers.DocumentBuilderFactory factory =
+<span class="nc" id="L94">            javax.xml.parsers.DocumentBuilderFactory.newInstance();</span>
+        // XXE vulnerability - external entities enabled
+<span class="nc" id="L96">        javax.xml.parsers.DocumentBuilder builder = factory.newDocumentBuilder();</span>
+<span class="nc" id="L97">        return builder.parse(new org.xml.sax.InputSource(new StringReader(xml)));</span>
+    }
+
+    // ========== COMMAND INJECTION ==========
+
+    public void runCommand(String filename) throws IOException {
+        // Command injection via user input
+<span class="nc" id="L104">        Runtime.getRuntime().exec(&quot;cat &quot; + filename);</span>
+<span class="nc" id="L105">    }</span>
+
+    public void pingHost(String host) throws IOException {
+        // No validation of host parameter
+<span class="nc" id="L109">        Process p = Runtime.getRuntime().exec(&quot;ping -c 1 &quot; + host);</span>
+<span class="nc" id="L110">    }</span>
+
+    // ========== SESSION MANAGEMENT ISSUES ==========
+
+    public void createInsecureSession(javax.servlet.http.HttpSession session, String userId) {
+        // Storing sensitive data in session without encryption
+<span class="nc" id="L116">        session.setAttribute(&quot;password&quot;, &quot;user_password_123&quot;);</span>
+<span class="nc" id="L117">        session.setAttribute(&quot;creditCard&quot;, &quot;1234-5678-9012-3456&quot;);</span>
+
+        // Session timeout not set
+        // No session fixation protection
+<span class="nc" id="L121">    }</span>
+
+    public String generateSessionToken() {
+        // Weak session token generation
+<span class="nc" id="L125">        return &quot;SESSION_&quot; + new Random().nextInt(10000);</span>
+    }
+
+    // ========== AUTHENTICATION BYPASS ==========
+
+    public boolean authenticateUser(String username, String password) {
+        // Hardcoded credentials
+<span class="nc bnc" id="L132" title="All 4 branches missed.">        if (username.equals(&quot;admin&quot;) &amp;&amp; password.equals(&quot;admin123&quot;)) {</span>
+<span class="nc" id="L133">            return true;</span>
+        }
+
+        // Timing attack vulnerability
+<span class="nc" id="L137">        String storedPassword = lookupPassword(username);</span>
+<span class="nc" id="L138">        return password.equals(storedPassword);</span>
+    }
+
+    private String lookupPassword(String username) {
+<span class="nc" id="L142">        return &quot;stored_password&quot;;</span>
+    }
+
+    // ========== INFORMATION DISCLOSURE ==========
+
+    public void handleException(Exception e) {
+        // Exposing stack trace to user
+<span class="nc" id="L149">        e.printStackTrace();</span>
+<span class="nc" id="L150">        System.out.println(&quot;Error: &quot; + e.getMessage());</span>
+<span class="nc" id="L151">    }</span>
+
+    public String getDatabaseError(SQLException e) {
+        // Exposing database structure in error message
+<span class="nc" id="L155">        return &quot;Database error: &quot; + e.getMessage() + &quot; at &quot; + e.getStackTrace()[0];</span>
+    }
+
+    // ========== INSUFFICIENT ENTROPY ==========
+
+    public String generatePassword() {
+<span class="nc" id="L161">        Random random = new Random(System.currentTimeMillis());</span>
+        // Predictable password generation
+<span class="nc" id="L163">        return &quot;Pass&quot; + random.nextInt(1000);</span>
+    }
+
+    // ========== RACE CONDITIONS ==========
+
+<span class="nc" id="L168">    private int balance = 1000;</span>
+
+    public void withdraw(int amount) {
+        // Race condition - not thread-safe
+<span class="nc bnc" id="L172" title="All 2 branches missed.">        if (balance &gt;= amount) {</span>
+            // Another thread could modify balance here
+<span class="nc" id="L174">            balance -= amount;</span>
+<span class="nc" id="L175">            System.out.println(&quot;Withdrew: &quot; + amount);</span>
+        }
+<span class="nc" id="L177">    }</span>
+
+    // ========== NULL POINTER DEREFERENCE ==========
+
+    public int getLength(String str) {
+        // No null check
+<span class="nc" id="L183">        return str.length();</span>
+    }
+
+    public void processUser(User user) {
+        // Potential NPE
+<span class="nc" id="L188">        System.out.println(user.getName().toUpperCase());</span>
+<span class="nc" id="L189">    }</span>
+
+    // ========== BUFFER OVERFLOW ==========
+
+    public void copyData(byte[] source, byte[] dest) {
+        // No bounds checking
+<span class="nc bnc" id="L195" title="All 2 branches missed.">        for (int i = 0; i &lt; source.length; i++) {</span>
+<span class="nc" id="L196">            dest[i] = source[i];</span>
+        }
+<span class="nc" id="L198">    }</span>
+
+    // ========== UNVALIDATED REDIRECT ==========
+
+    public String buildRedirectURL(String target) {
+        // No validation of redirect target
+<span class="nc" id="L204">        return &quot;redirect:&quot; + target;</span>
+    }
+
+    // ========== CLEARTEXT STORAGE ==========
+
+<span class="nc" id="L209">    private String userPassword = &quot;plaintext_password&quot;; // Stored in plaintext</span>
+<span class="nc" id="L210">    private String apiKey = &quot;sk_live_abc123xyz&quot;; // Hardcoded API key</span>
+
+    public void saveCredentials(String username, String password) throws IOException {
+        // Writing credentials to file in plaintext
+<span class="nc" id="L214">        FileWriter fw = new FileWriter(&quot;credentials.txt&quot;);</span>
+<span class="nc" id="L215">        fw.write(username + &quot;:&quot; + password);</span>
+<span class="nc" id="L216">        fw.close();</span>
+<span class="nc" id="L217">    }</span>
+
+    // ========== TRUST BOUNDARY VIOLATION ==========
+
+    public void processRequest(javax.servlet.http.HttpServletRequest request) {
+        // Trusting user input without validation
+<span class="nc" id="L223">        String role = request.getParameter(&quot;role&quot;);</span>
+<span class="nc bnc" id="L224" title="All 2 branches missed.">        if (&quot;admin&quot;.equals(role)) {</span>
+            // Grant admin privileges based on user input
+<span class="nc" id="L226">            grantAdminAccess();</span>
+        }
+<span class="nc" id="L228">    }</span>
+
+    private void grantAdminAccess() {
+<span class="nc" id="L231">        System.out.println(&quot;Admin access granted&quot;);</span>
+<span class="nc" id="L232">    }</span>
+
+    // ========== INSECURE RANDOM ==========
+
+    public int generateOTP() {
+        // Using Math.random() for security-critical operation
+<span class="nc" id="L238">        return (int) (Math.random() * 900000) + 100000;</span>
+    }
+
+    // ========== RESOURCE EXHAUSTION ==========
+
+    public void processLargeFile(String filename) throws IOException {
+        // No size limit - can cause OutOfMemoryError
+<span class="nc" id="L245">        FileInputStream fis = new FileInputStream(filename);</span>
+<span class="nc" id="L246">        byte[] data = new byte[fis.available()];</span>
+<span class="nc" id="L247">        fis.read(data);</span>
+<span class="nc" id="L248">    }</span>
+
+    public void createThreads(int count) {
+        // No limit on thread creation
+<span class="nc bnc" id="L252" title="All 2 branches missed.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="nc" id="L253">            new Thread(() -&gt; {</span>
+                try {
+<span class="nc" id="L255">                    Thread.sleep(60000);</span>
+<span class="nc" id="L256">                } catch (InterruptedException e) {</span>
+                    // Ignored
+<span class="nc" id="L258">                }</span>
+<span class="nc" id="L259">            }).start();</span>
+        }
+<span class="nc" id="L261">    }</span>
+
+    // ========== FORMAT STRING VULNERABILITY ==========
+
+    public void logMessage(String message) {
+        // Format string vulnerability
+<span class="nc" id="L267">        System.out.printf(message);</span>
+<span class="nc" id="L268">    }</span>
+
+    // ========== DOUBLE FREE / USE AFTER FREE ==========
+
+    private InputStream stream;
+
+    public void closeStream() throws IOException {
+<span class="nc bnc" id="L275" title="All 2 branches missed.">        if (stream != null) {</span>
+<span class="nc" id="L276">            stream.close();</span>
+            // Stream reference not nulled - could be closed again
+        }
+<span class="nc" id="L279">    }</span>
+
+    public void useClosedStream() throws IOException {
+<span class="nc" id="L282">        closeStream();</span>
+        // Using stream after closing
+<span class="nc" id="L284">        stream.read();</span>
+<span class="nc" id="L285">    }</span>
+
+    // ========== INSECURE COOKIE ==========
+
+    public void setInsecureCookie(javax.servlet.http.HttpServletResponse response) {
+<span class="nc" id="L290">        javax.servlet.http.Cookie cookie = new javax.servlet.http.Cookie(&quot;token&quot;, &quot;secret123&quot;);</span>
+<span class="nc" id="L291">        cookie.setSecure(false); // Not secure</span>
+<span class="nc" id="L292">        cookie.setHttpOnly(false); // Accessible via JavaScript</span>
+<span class="nc" id="L293">        cookie.setMaxAge(-1); // Session cookie</span>
+        // No SameSite attribute
+<span class="nc" id="L295">        response.addCookie(cookie);</span>
+<span class="nc" id="L296">    }</span>
+
+    // ========== MISSING AUTHORIZATION ==========
+
+    public void deleteAccount(String accountId) {
+        // No authorization check
+<span class="nc" id="L302">        System.out.println(&quot;Deleting account: &quot; + accountId);</span>
+<span class="nc" id="L303">    }</span>
+
+    public void viewSensitiveData(String userId) {
+        // No access control verification
+<span class="nc" id="L307">        System.out.println(&quot;Showing data for user: &quot; + userId);</span>
+<span class="nc" id="L308">    }</span>
+
+    // Helper class for demonstration
+<span class="nc" id="L311">    static class User {</span>
+        private String name;
+
+        public String getName() {
+<span class="nc" id="L315">            return name;</span>
+        }
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

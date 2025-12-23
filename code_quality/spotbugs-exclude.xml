@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+
+    <!-- Ignore test classes -->
+    <Match>
+        <Class name="~.*Test"/>
+    </Match>
+
+    <!-- Ignore generated code -->
+    <Match>
+        <Package name="~.*generated.*"/>
+    </Match>
+
+    <!-- Baseline: add class/pattern-specific matches here for existing issues you decide not to fix yet.
+         Example (uncomment and adapt after reviewing current spotbugsXml.xml):
+
+    <Match>
+        <Class name="com.zoho.quartz.service.RecordingService"/>
+        <Bug pattern="DM_DEFAULT_ENCODING"/>
+    </Match>
+
+    -->
+
+</FindBugsFilter>

@@ -1,0 +1,12 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+codeanalysis,com.example.codeanalysis,SmellyExample.new X509TrustManager() {...},10,0,0,0,4,0,4,0,4,0
+codeanalysis,com.example.codeanalysis,CollectionsExample,0,31,0,4,0,8,0,6,0,4
+codeanalysis,com.example.codeanalysis,NullHandlingExample,0,37,0,12,0,10,0,9,0,3
+codeanalysis,com.example.codeanalysis,ResourceLeakExample,0,24,0,2,0,7,0,3,0,2
+codeanalysis,com.example.codeanalysis,ConcurrencyAndPerformanceIssues.ClassA,10,0,0,0,3,0,2,0,2,0
+codeanalysis,com.example.codeanalysis,ConcurrencyAndPerformanceIssues.ClassB,10,0,0,0,3,0,2,0,2,0
+codeanalysis,com.example.codeanalysis,SecurityVulnerabilities.User,6,0,0,0,2,0,2,0,2,0
+codeanalysis,com.example.codeanalysis,SecurityVulnerabilities,346,0,14,0,99,0,46,0,39,0
+codeanalysis,com.example.codeanalysis,SmellyExample,375,416,19,57,117,138,43,62,30,36
+codeanalysis,com.example.codeanalysis,Main,9,71,0,2,3,19,1,2,1,1
+codeanalysis,com.example.codeanalysis,ConcurrencyAndPerformanceIssues,471,0,38,0,140,0,55,0,36,0

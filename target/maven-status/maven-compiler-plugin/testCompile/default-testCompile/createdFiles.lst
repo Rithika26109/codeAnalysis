@@ -1,0 +1,5 @@
+com/example/codeanalysis/NullHandlingExampleTest.class
+com/example/codeanalysis/ResourceLeakExampleTest.class
+com/example/codeanalysis/SmellyExampleTest.class
+com/example/codeanalysis/MainTest.class
+com/example/codeanalysis/CollectionsExampleTest.class

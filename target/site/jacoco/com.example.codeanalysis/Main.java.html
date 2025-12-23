@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Main.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">codeanalysis</a> &gt; <a href="index.source.html" class="el_package">com.example.codeanalysis</a> &gt; <span class="el_source">Main.java</span></div><h1>Main.java</h1><pre class="source lang-java linenums">package com.example.codeanalysis;
+
+
+<span class="nc" id="L4">public class Main {</span>
+    public static void main(String[] args) {
+        //TIP Press &lt;shortcut actionId=&quot;ShowIntentionActions&quot;/&gt; with your caret at the highlighted text
+        // to see how IntelliJ IDEA suggests fixing it.
+<span class="fc" id="L8">        System.out.printf(&quot;Hello and welcome to the Maven code analysis sample project!&quot;);</span>
+
+<span class="fc" id="L10">        SmellyExample example = new SmellyExample();</span>
+<span class="fc" id="L11">        example.addName(&quot; Alice &quot;);</span>
+<span class="fc" id="L12">        example.addName(&quot;&quot;);</span>
+<span class="fc" id="L13">        example.overlyComplexMethod();</span>
+
+<span class="fc bfc" id="L15" title="All 2 branches covered.">        for (int i = 1; i &lt;= 5; i++) {</span>
+            //TIP Press &lt;shortcut actionId=&quot;Debug&quot;/&gt; to start debugging your code. We have set one &lt;icon src=&quot;AllIcons.Debugger.Db_set_breakpoint&quot;/&gt; breakpoint
+            // for you, but you can always add more by pressing &lt;shortcut actionId=&quot;ToggleLineBreakpoint&quot;/&gt;.
+<span class="fc" id="L18">            System.out.println(&quot;i = &quot; + i);</span>
+        }
+
+<span class="fc" id="L21">        NullHandlingExample nullExample = new NullHandlingExample();</span>
+<span class="fc" id="L22">        int result = nullExample.countNames(null);</span>
+<span class="fc" id="L23">        System.out.println(&quot;Result for null list: &quot; + result);</span>
+
+<span class="fc" id="L25">        CollectionsExample collectionsExample = new CollectionsExample();</span>
+<span class="fc" id="L26">        collectionsExample.add(&quot;  first &quot;);</span>
+<span class="fc" id="L27">        collectionsExample.add(&quot;&quot;);</span>
+<span class="fc" id="L28">        System.out.println(&quot;Internal list size: &quot; + collectionsExample.getInternalListDirectly().size());</span>
+
+<span class="fc" id="L30">        ResourceLeakExample resourceLeakExample = new ResourceLeakExample();</span>
+        try {
+<span class="fc" id="L32">            int lines = resourceLeakExample.countLines(&quot;pom.xml&quot;);</span>
+<span class="fc" id="L33">            System.out.println(&quot;Lines in pom.xml: &quot; + lines);</span>
+<span class="nc" id="L34">        } catch (Exception e) {</span>
+<span class="nc" id="L35">            System.out.println(&quot;Error reading file: &quot; + e.getMessage());</span>
+<span class="fc" id="L36">        }</span>
+<span class="fc" id="L37">    }</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

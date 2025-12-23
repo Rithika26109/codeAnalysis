@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ConcurrencyAndPerformanceIssues.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">codeanalysis</a> &gt; <a href="index.source.html" class="el_package">com.example.codeanalysis</a> &gt; <span class="el_source">ConcurrencyAndPerformanceIssues.java</span></div><h1>ConcurrencyAndPerformanceIssues.java</h1><pre class="source lang-java linenums">package com.example.codeanalysis;
+
+import java.util.*;
+import java.util.concurrent.*;
+
+/**
+ * Class with concurrency bugs and performance issues.
+ * WARNING: This code contains intentional bugs for educational purposes.
+ */
+public class ConcurrencyAndPerformanceIssues {
+
+    // ========== DEADLOCK VULNERABILITIES ==========
+
+<span class="nc" id="L14">    private final Object lock1 = new Object();</span>
+<span class="nc" id="L15">    private final Object lock2 = new Object();</span>
+
+    public void method1() {
+<span class="nc" id="L18">        synchronized (lock1) {</span>
+<span class="nc" id="L19">            System.out.println(&quot;Method1: Acquired lock1&quot;);</span>
+<span class="nc" id="L20">            try { Thread.sleep(50); } catch (InterruptedException e) {}</span>
+<span class="nc" id="L21">            synchronized (lock2) {</span>
+<span class="nc" id="L22">                System.out.println(&quot;Method1: Acquired lock2&quot;);</span>
+<span class="nc" id="L23">            }</span>
+<span class="nc" id="L24">        }</span>
+<span class="nc" id="L25">    }</span>
+
+    public void method2() {
+        // Potential deadlock - locks acquired in different order
+<span class="nc" id="L29">        synchronized (lock2) {</span>
+<span class="nc" id="L30">            System.out.println(&quot;Method2: Acquired lock2&quot;);</span>
+<span class="nc" id="L31">            try { Thread.sleep(50); } catch (InterruptedException e) {}</span>
+<span class="nc" id="L32">            synchronized (lock1) {</span>
+<span class="nc" id="L33">                System.out.println(&quot;Method2: Acquired lock1&quot;);</span>
+<span class="nc" id="L34">            }</span>
+<span class="nc" id="L35">        }</span>
+<span class="nc" id="L36">    }</span>
+
+    // ========== RACE CONDITIONS ==========
+
+<span class="nc" id="L40">    private int counter = 0;</span>
+
+    public void incrementUnsafe() {
+        // Not atomic - race condition
+<span class="nc" id="L44">        counter++;</span>
+<span class="nc" id="L45">    }</span>
+
+    public int getCounter() {
+<span class="nc" id="L48">        return counter;</span>
+    }
+
+<span class="nc" id="L51">    private boolean initialized = false;</span>
+    private String data;
+
+    public void initializeUnsafe() {
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        if (!initialized) {</span>
+            // Race condition - multiple threads could initialize
+<span class="nc" id="L57">            data = expensiveOperation();</span>
+<span class="nc" id="L58">            initialized = true;</span>
+        }
+<span class="nc" id="L60">    }</span>
+
+    // ========== DOUBLE-CHECKED LOCKING (BROKEN) ==========
+
+    private static ConcurrencyAndPerformanceIssues instance;
+
+    public static ConcurrencyAndPerformanceIssues getInstanceBroken() {
+<span class="nc bnc" id="L67" title="All 2 branches missed.">        if (instance == null) {</span>
+<span class="nc" id="L68">            synchronized (ConcurrencyAndPerformanceIssues.class) {</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">                if (instance == null) {</span>
+                    // Without volatile, this is broken
+<span class="nc" id="L71">                    instance = new ConcurrencyAndPerformanceIssues();</span>
+                }
+<span class="nc" id="L73">            }</span>
+        }
+<span class="nc" id="L75">        return instance;</span>
+    }
+
+    // ========== SYNCHRONIZED ON MUTABLE OBJECT ==========
+
+<span class="nc" id="L80">    private String lockObject = &quot;lock&quot;;</span>
+
+    public void badSynchronization() {
+<span class="nc" id="L83">        synchronized (lockObject) {</span>
+            // Synchronizing on mutable String - can be changed
+<span class="nc" id="L85">            System.out.println(&quot;Synchronized block&quot;);</span>
+<span class="nc" id="L86">        }</span>
+<span class="nc" id="L87">    }</span>
+
+    // ========== NON-THREAD-SAFE COLLECTIONS ==========
+
+<span class="nc" id="L91">    private Map&lt;String, String&gt; unsafeMap = new HashMap&lt;&gt;();</span>
+
+    public void putValue(String key, String value) {
+        // HashMap is not thread-safe
+<span class="nc" id="L95">        unsafeMap.put(key, value);</span>
+<span class="nc" id="L96">    }</span>
+
+    public String getValue(String key) {
+<span class="nc" id="L99">        return unsafeMap.get(key);</span>
+    }
+
+    // ========== PERFORMANCE: STRING CONCATENATION IN LOOP ==========
+
+    public String concatenateStrings(List&lt;String&gt; strings) {
+<span class="nc" id="L105">        String result = &quot;&quot;;</span>
+<span class="nc bnc" id="L106" title="All 2 branches missed.">        for (String s : strings) {</span>
+            // Inefficient - creates new String object each iteration
+<span class="nc" id="L108">            result = result + s + &quot;, &quot;;</span>
+<span class="nc" id="L109">        }</span>
+<span class="nc" id="L110">        return result;</span>
+    }
+
+    // ========== PERFORMANCE: CREATING OBJECTS IN LOOP ==========
+
+    public void processItems(int count) {
+<span class="nc bnc" id="L116" title="All 2 branches missed.">        for (int i = 0; i &lt; count; i++) {</span>
+            // Creating unnecessary objects
+<span class="nc" id="L118">            String msg = new String(&quot;Processing item &quot; + i);</span>
+<span class="nc" id="L119">            Integer num = new Integer(i);</span>
+<span class="nc" id="L120">            System.out.println(msg + &quot; &quot; + num);</span>
+        }
+<span class="nc" id="L122">    }</span>
+
+    // ========== PERFORMANCE: INEFFICIENT COLLECTION OPERATIONS ==========
+
+    public boolean containsValue(List&lt;String&gt; list, String value) {
+        // O(n) operation in loop can be O(n²)
+<span class="nc bnc" id="L128" title="All 2 branches missed.">        for (String item : list) {</span>
+<span class="nc bnc" id="L129" title="All 2 branches missed.">            if (list.contains(value)) {</span>
+<span class="nc" id="L130">                return true;</span>
+            }
+<span class="nc" id="L132">        }</span>
+<span class="nc" id="L133">        return false;</span>
+    }
+
+    public void removeElements(List&lt;String&gt; list) {
+        // Modifying collection while iterating
+<span class="nc bnc" id="L138" title="All 2 branches missed.">        for (String item : list) {</span>
+<span class="nc bnc" id="L139" title="All 2 branches missed.">            if (item.startsWith(&quot;temp&quot;)) {</span>
+<span class="nc" id="L140">                list.remove(item); // ConcurrentModificationException</span>
+            }
+<span class="nc" id="L142">        }</span>
+<span class="nc" id="L143">    }</span>
+
+    // ========== WAIT/NOTIFY WITHOUT SYNCHRONIZATION ==========
+
+<span class="nc" id="L147">    private final Object monitor = new Object();</span>
+
+    public void waitWithoutSync() throws InterruptedException {
+        // wait() called outside synchronized block
+<span class="nc" id="L151">        monitor.wait();</span>
+<span class="nc" id="L152">    }</span>
+
+    public void notifyWithoutSync() {
+        // notify() called outside synchronized block
+<span class="nc" id="L156">        monitor.notify();</span>
+<span class="nc" id="L157">    }</span>
+
+    // ========== THREAD START IN CONSTRUCTOR ==========
+
+    private volatile String result;
+
+<span class="nc" id="L163">    public ConcurrencyAndPerformanceIssues() {</span>
+        // Starting thread in constructor is dangerous
+<span class="nc" id="L165">        new Thread(() -&gt; {</span>
+<span class="nc" id="L166">            result = expensiveOperation();</span>
+<span class="nc" id="L167">        }).start();</span>
+<span class="nc" id="L168">    }</span>
+
+    // ========== SLEEP IN LOOP ==========
+
+    public void pollWithSleep() throws InterruptedException {
+        while (true) {
+            // Busy waiting with sleep
+<span class="nc bnc" id="L175" title="All 2 branches missed.">            if (checkCondition()) {</span>
+<span class="nc" id="L176">                break;</span>
+            }
+<span class="nc" id="L178">            Thread.sleep(100);</span>
+        }
+<span class="nc" id="L180">    }</span>
+
+    // ========== PERFORMANCE: BOXING IN LOOP ==========
+
+    public long sumNumbers(int count) {
+<span class="nc" id="L185">        Long sum = 0L; // Using wrapper instead of primitive</span>
+<span class="nc bnc" id="L186" title="All 2 branches missed.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="nc" id="L187">            sum += i; // Unnecessary boxing/unboxing</span>
+        }
+<span class="nc" id="L189">        return sum;</span>
+    }
+
+    // ========== PERFORMANCE: INEFFICIENT REGEX ==========
+
+    public boolean validateInputs(List&lt;String&gt; inputs) {
+<span class="nc bnc" id="L195" title="All 2 branches missed.">        for (String input : inputs) {</span>
+            // Compiling regex in loop - should be compiled once
+<span class="nc bnc" id="L197" title="All 2 branches missed.">            if (!input.matches(&quot;[a-zA-Z0-9]+&quot;)) {</span>
+<span class="nc" id="L198">                return false;</span>
+            }
+<span class="nc" id="L200">        }</span>
+<span class="nc" id="L201">        return true;</span>
+    }
+
+    // ========== THREAD POOL NOT SHUT DOWN ==========
+
+    public void runTasksWithoutShutdown() {
+<span class="nc" id="L207">        ExecutorService executor = Executors.newFixedThreadPool(10);</span>
+<span class="nc bnc" id="L208" title="All 2 branches missed.">        for (int i = 0; i &lt; 100; i++) {</span>
+<span class="nc" id="L209">            executor.submit(() -&gt; System.out.println(&quot;Task&quot;));</span>
+        }
+        // executor.shutdown() not called - resource leak
+<span class="nc" id="L212">    }</span>
+
+    // ========== VOLATILE WITHOUT SYNCHRONIZATION ==========
+
+<span class="nc" id="L216">    private volatile int volatileCounter = 0;</span>
+
+    public void incrementVolatile() {
+        // volatile doesn't make ++ atomic
+<span class="nc" id="L220">        volatileCounter++;</span>
+<span class="nc" id="L221">    }</span>
+
+    // ========== NESTED SYNCHRONIZATION ==========
+
+<span class="nc" id="L225">    private final Object outerLock = new Object();</span>
+<span class="nc" id="L226">    private final Object innerLock = new Object();</span>
+
+    public void nestedSync() {
+<span class="nc" id="L229">        synchronized (outerLock) {</span>
+<span class="nc" id="L230">            synchronized (innerLock) {</span>
+<span class="nc" id="L231">                synchronized (outerLock) {</span>
+                    // Redundant nested synchronization
+<span class="nc" id="L233">                    System.out.println(&quot;Deeply nested&quot;);</span>
+<span class="nc" id="L234">                }</span>
+<span class="nc" id="L235">            }</span>
+<span class="nc" id="L236">        }</span>
+<span class="nc" id="L237">    }</span>
+
+    // ========== SPIN WAIT ==========
+
+    public void spinWait() {
+<span class="nc bnc" id="L242" title="All 2 branches missed.">        while (!checkCondition()) {</span>
+            // Busy waiting - wastes CPU
+        }
+<span class="nc" id="L245">    }</span>
+
+    // ========== PERFORMANCE: UNNECESSARY EXCEPTION CREATION ==========
+
+    public boolean isValidNumber(String str) {
+        try {
+<span class="nc" id="L251">            Integer.parseInt(str);</span>
+<span class="nc" id="L252">            return true;</span>
+<span class="nc" id="L253">        } catch (NumberFormatException e) {</span>
+            // Using exceptions for control flow - expensive
+<span class="nc" id="L255">            return false;</span>
+        }
+    }
+
+    // ========== STATIC INITIALIZATION DEADLOCK ==========
+
+<span class="nc" id="L261">    static class ClassA {</span>
+<span class="nc" id="L262">        static ClassB b = new ClassB();</span>
+<span class="nc" id="L263">        static int x = 1;</span>
+    }
+
+<span class="nc" id="L266">    static class ClassB {</span>
+<span class="nc" id="L267">        static ClassA a = new ClassA();</span>
+<span class="nc" id="L268">        static int y = 2;</span>
+    }
+
+    // ========== THREAD UNSAFE LAZY INITIALIZATION ==========
+
+    private Map&lt;String, String&gt; lazyMap;
+
+    public Map&lt;String, String&gt; getLazyMap() {
+<span class="nc bnc" id="L276" title="All 2 branches missed.">        if (lazyMap == null) {</span>
+            // Not thread-safe initialization
+<span class="nc" id="L278">            lazyMap = new HashMap&lt;&gt;();</span>
+        }
+<span class="nc" id="L280">        return lazyMap;</span>
+    }
+
+    // ========== IMPROPER USE OF THREAD.STOP() ==========
+
+    private Thread workerThread;
+
+    @SuppressWarnings(&quot;deprecation&quot;)
+    public void stopThread() {
+<span class="nc bnc" id="L289" title="All 2 branches missed.">        if (workerThread != null) {</span>
+            // Thread.stop() is deprecated and unsafe
+<span class="nc" id="L291">            workerThread.stop();</span>
+        }
+<span class="nc" id="L293">    }</span>
+
+    // ========== SHARED MUTABLE STATE ==========
+
+<span class="nc" id="L297">    public static List&lt;String&gt; sharedList = new ArrayList&lt;&gt;();</span>
+
+    public void addToSharedList(String item) {
+        // Sharing mutable state without synchronization
+<span class="nc" id="L301">        sharedList.add(item);</span>
+<span class="nc" id="L302">    }</span>
+
+    // ========== PERFORMANCE: LARGE OBJECT ALLOCATION ==========
+
+    public void allocateLargeArrays() {
+<span class="nc bnc" id="L307" title="All 2 branches missed.">        for (int i = 0; i &lt; 1000; i++) {</span>
+            // Allocating large arrays repeatedly
+<span class="nc" id="L309">            byte[] largeArray = new byte[1024 * 1024 * 10]; // 10 MB</span>
+<span class="nc" id="L310">            System.out.println(&quot;Allocated array &quot; + i);</span>
+        }
+<span class="nc" id="L312">    }</span>
+
+    // ========== SYNCHRONIZING ON BOXED PRIMITIVE ==========
+
+<span class="nc" id="L316">    private Integer lockValue = 42;</span>
+
+    public void badPrimitiveLock() {
+<span class="nc" id="L319">        synchronized (lockValue) {</span>
+            // Synchronizing on Integer - can be shared
+<span class="nc" id="L321">            System.out.println(&quot;Locked&quot;);</span>
+<span class="nc" id="L322">        }</span>
+<span class="nc" id="L323">    }</span>
+
+    // ========== THREAD UNSAFE DATE FORMATTER ==========
+
+<span class="nc" id="L327">    private static final java.text.SimpleDateFormat dateFormat =</span>
+        new java.text.SimpleDateFormat(&quot;yyyy-MM-dd&quot;);
+
+    public String formatDate(Date date) {
+        // SimpleDateFormat is not thread-safe
+<span class="nc" id="L332">        return dateFormat.format(date);</span>
+    }
+
+    // ========== IMPROPER SYNCHRONIZED METHOD ==========
+
+    public synchronized void longRunningTask() {
+        // Holding lock for too long
+        try {
+<span class="nc" id="L340">            Thread.sleep(10000); // 10 seconds</span>
+<span class="nc" id="L341">            expensiveOperation();</span>
+<span class="nc" id="L342">        } catch (InterruptedException e) {</span>
+<span class="nc" id="L343">            Thread.currentThread().interrupt();</span>
+<span class="nc" id="L344">        }</span>
+<span class="nc" id="L345">    }</span>
+
+    // Helper methods
+    private String expensiveOperation() {
+        try {
+<span class="nc" id="L350">            Thread.sleep(100);</span>
+<span class="nc" id="L351">        } catch (InterruptedException e) {</span>
+<span class="nc" id="L352">            Thread.currentThread().interrupt();</span>
+<span class="nc" id="L353">        }</span>
+<span class="nc" id="L354">        return &quot;result&quot;;</span>
+    }
+
+    private boolean checkCondition() {
+<span class="nc bnc" id="L358" title="All 2 branches missed.">        return Math.random() &gt; 0.99;</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+        "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+        "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+
+<!-- Baseline suppressions for existing legacy violations.
+     Adjust and narrow these over time as you fix code. -->
+<suppressions>
+    <suppress checks="VisibilityModifier" files="SmellyExample.java" lines="12"/>
+    <suppress checks="MagicNumber" files="SmellyExample.java" lines="19"/>
+    <suppress checks="MagicNumber" files="SmellyExample.java" lines="50"/>
+    <suppress checks="MagicNumber" files="SmellyExample.java" lines="52"/>
+    <suppress checks="RightCurly" files="SmellyExample.java" lines="54"/>
+    <suppress checks="MagicNumber" files="SmellyExample.java" lines="54"/>
+    <suppress checks="RightCurly" files="SmellyExample.java" lines="56"/>
+    <suppress checks="RightCurly" files="SmellyExample.java" lines="59"/>
+    <suppress checks="MagicNumber" files="SmellyExample.java" lines="60"/>
+    <suppress checks="RightCurly" files="SmellyExample.java" lines="62"/>
+
+    <!-- ResourceLeakExample.java violations -->
+    <suppress checks="RightCurly" files="ResourceLeakExample.java" lines="21"/>
+
+    <!-- Main.java violations -->
+    <suppress checks="MagicNumber" files="Main.java" lines="15"/>
+    <suppress checks="RightCurly" files="Main.java" lines="34"/>
+    <suppress checks="IllegalCatch" files="Main.java" lines="34"/>
+</suppressions>
+
